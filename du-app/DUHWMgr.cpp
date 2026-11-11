@@ -58,7 +58,6 @@ STATUS DUHWMgr::initialize(int MODULE_TYPE_, const char *cmdMgrName_)
     _atbStatus = GO;
 
     /* Config parameters */
-    int FORCE_TEST_MODE;
     int DCU_SPI_DELAY1;
     int DCU_SPI_DELAY2;
     int DCU_SPI_DELAY3;
@@ -555,9 +554,14 @@ void DUHWMgr::setDCUStatusToTwgs(RFCC_CH group, DCUHealthState health, int dcuNu
 
 void DUHWMgr::readSWCStatus(SWC_STATUS_DATA_TYPE dataType)
 {
-    getSysConfigStatus();
+//  getSysConfigStatus();
 
-    // Compute swcr overall status
+    if (dataType == DATA_TYPE_CONFIG_STATUS)
+    {
+        getIOModuleStatus();
+    }
+
+    // Compute swcr overall status using the current I/O module values.
     _swcrOverall = GO;
     if ((_sysConfig == CONFIG_ERR) || 
         (_alphaDCURolledUpStatus == ROLLED_UP_RED) ||
@@ -581,8 +585,6 @@ void DUHWMgr::readSWCStatus(SWC_STATUS_DATA_TYPE dataType)
     {
         setDataTypeBit(DATA_TYPE_CONFIG_STATUS);
         setConfigBit(_sysConfig);
-
-        getIOModuleStatus();
         setTempStatusBit(_tempStatus);
         set12VPwrStatusBit(_pwr12VStatus);
         set24VPwrStatusBit(_pwr24VStatus);
@@ -626,11 +628,21 @@ SWCOverallStatusDataType DUHWMgr::getSWCStatus()
     for (int dcu = 0; dcu < NUM_DCU; dcu++)
     {
         status.alphaDCU[dcu] = _dcuStatus[ALPHA][dcu].overallStatus;
+        // Update DCU status to DCU_GO_BYPASSED if DCU status is DCU_GO and in bypassed 
+        if (status.alphaDCU[dcu] == DCU_GO && _dcuStatus[ALPHA][dcu].bypassStatus == 1)
+        {
+            status.alphaDCU[dcu] = DCU_GO_BYPASSED;
+        }
     }
 
     for (int dcu = 0; dcu < NUM_DCU; dcu++)
     {
         status.betaDCU[dcu] = _dcuStatus[BETA][dcu].overallStatus;
+        // Update DCU status to DCU_GO_BYPASSED if DCU status is DCU_GO and in bypassed 
+        if (status.betaDCU[dcu] == DCU_GO && _dcuStatus[BETA][dcu].bypassStatus == 1)
+        {
+            status.betaDCU[dcu] = DCU_GO_BYPASSED;
+        }
     }
    
     return status;
@@ -801,6 +813,8 @@ DCUStatus DUHWMgr::readDCUFWStatus(int reg)
             DeviceUtilities::readMask(DCU_BYPASS_STATUS_MASK, fwStatus);
         status.modeStatus =
             DeviceUtilities::readMask(DCU_MODE_STATUS_MASK, fwStatus);
+        // To TWGS: 0 = No-Go, 1 = Go
+        // To Test Server: 2 = No-Go, 3 = Go
         status.overallStatus =
             (DCUHealthState)(DeviceUtilities::readMask(DCU_BIT_OVERALL_STATUS_MASK, fwStatus) + 0x2);
         status.clockStatus =
@@ -1177,9 +1191,8 @@ void DUHWMgr::getIOModuleStatus()
     // ATB Status = NO_GO if both config bits are zeros 
     _atbStatus = (HealthState)(iomStatus.configBit0 | iomStatus.configBit1);
 
-    // Need to invert the power supply since they are wired to send 1 for No Go and 0 for Go
-    _pwr12VStatus = (HealthState)!iomStatus.ps12;
-    _pwr24VStatus = (HealthState)!iomStatus.ps24;
+    _pwr12VStatus = (HealthState)iomStatus.ps12;
+    _pwr24VStatus = (HealthState)iomStatus.ps24;
 
     _tempStatus = (HealthState)iomStatus.temp;
 
@@ -1348,6 +1361,60 @@ void DUHWMgr::clearDCUData()
 
     _currentDCUList.clear();
     _initialDCUList.clear();
+}
+
+void DUHWMgr::resetAllDCU()
+{
+    // Perform these steps to reset (similar to initialization) the DCUs and get theirs status at Init without processing an steering action
+    // Set Force Test
+    // Set Digital 
+    // Set DCU cmd to Reset DCU
+    // Set Steering Word valid bit to invalid
+    // Toggle SW trigger
+    // Read DCU status
+    // Reset Force Test
+    // Set Analog
+
+    _brdCtrVal = DeviceUtilities::updateReg(DU_FORCE_TEST_MODE_MASK, _brdCtrVal, TEST);
+    _brdCtrVal = DeviceUtilities::updateReg(DU_TEST_MODE_STEERING_WORD_SRC_MASK, _brdCtrVal, Digital);
+    _brdCtrVal = DeviceUtilities::updateReg(DU_TEST_MODE_DCU_CMD_MASK, _brdCtrVal, DCU_CMD_DCU_RESET);
+    _brdCtrVal = DeviceUtilities::updateReg(DU_TEST_MODE_STEERING_WORD_VALID_MASK, _brdCtrVal, STEERING_WORD_INVALID);
+    _duDev->setBrdCtrlReg(_brdCtrVal);
+    toggleSWTrigger();
+
+    // Init DCUs status
+    readDCUStatus();
+    for (int i = 1; i < NUM_DCU; i++)
+    {
+        if (_verbose)
+        {
+            printf("DCU %d Status = 0x%x, loc = %d, twgs status = %d, ts status = %d\n", i, 
+                             _dcuStatus[_rfccType][i].fwStatusReg,
+                             _dcuStatus[_rfccType][i].loc,
+                             _dcuStatus[_rfccType][i].overallStatus,
+                             _dcuStatus[_rfccType][i].overallStatus & 0x1);
+        }
+        _logger.logDebug("DCU %d Status = 0x%x, loc = %d, twgs status = %d, ts status = %d", i, 
+                         _dcuStatus[_rfccType][i].fwStatusReg,
+                         _dcuStatus[_rfccType][i].loc,
+                         _dcuStatus[_rfccType][i].overallStatus,
+                         _dcuStatus[_rfccType][i].overallStatus & 0x1);
+    }
+
+    if (FORCE_TEST_MODE == TEST)
+    {
+        _brdCtrVal = DeviceUtilities::updateReg(DU_FORCE_TEST_MODE_MASK, _brdCtrVal, TEST);
+    }
+    else
+    {
+        _brdCtrVal = DeviceUtilities::updateReg(DU_FORCE_TEST_MODE_MASK, _brdCtrVal, NORMAL);
+    }
+
+    _brdCtrVal = DeviceUtilities::updateReg(DU_TEST_MODE_STEERING_WORD_SRC_MASK, _brdCtrVal, Analog);
+    _brdCtrVal = DeviceUtilities::updateReg(DU_TEST_MODE_DCU_CMD_MASK, _brdCtrVal, DCU_CMD_NONE);
+    _brdCtrVal = DeviceUtilities::updateReg(DU_TEST_MODE_STEERING_WORD_VALID_MASK, _brdCtrVal, STEERING_WORD_VALID);
+
+    _duDev->setBrdCtrlReg(_brdCtrVal);
 }
 
 void DUHWMgr::processSWCREmulatorStatus(SWC_CONFIG sysConfig_,

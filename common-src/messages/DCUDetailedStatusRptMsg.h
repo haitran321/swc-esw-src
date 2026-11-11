@@ -44,6 +44,11 @@ private:
 
 void DCUDetailedStatusRptMsg::setDCUStatus(DCUStatus status)
 {
+    // Update DCU status to DCU_GO_BYPASSED if DCU status is DCU_GO and in bypassed 
+    if (status.overallStatus == DCU_GO && status.bypassStatus == 1)
+    {
+        status.overallStatus = DCU_GO_BYPASSED;
+    }
     _data = status;
 }
 

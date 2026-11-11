@@ -159,6 +159,11 @@ void DUCmdMgrBase::handleRepollDCUCommand()
     _duHWMgr.clearDCUData();
 }
 
+void DUCmdMgrBase::handleDepotActionCommand()
+{
+    _duHWMgr.resetAllDCU();
+}
+
 void DUCmdMgrBase::processSLInterrupt()
 {
     size_t bytesRead = 0;
@@ -248,10 +253,8 @@ void DUCmdMgrBase::processConfigInterrupt()
     int pending = 0;
 
     _uioDevConfig->read((char *)&pending, sizeof(int), bytesRead);
-//  if (_verbose)
-//  {
-        printf("Reading config changed interrupt, number of interrupt = %d\n", pending);
-//  }
+
+    printf("Reading config changed interrupt, number of interrupt = %d\n", pending);
     _logger.logDebug("reading config changed interrupt, number of interrupt = %d", pending);
     _uioDevConfig->clearInterrupt();
 
@@ -314,4 +317,6 @@ void DUCmdMgrBase::handlePostDcuStatusTimer(int dequeSize)
 
 void DUCmdMgrBase::handleConfigInterruptRefresh()
 {
+    // Refresh Alpha and Beta SW variables with FW values
+    _duHWMgr.getSysConfigStatus();
 }

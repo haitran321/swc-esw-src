@@ -58,6 +58,7 @@ class TUCmdMgr : public CmdMgrBase
         virtual void handleStatusRequest(const StatusRequestCmdDataType& params);
         virtual void handleStressTestCommand(const StressTestCmdDataType& params);
         virtual void handleRepollDCUCommand();
+        virtual void handleDepotActionCommand();
         virtual void handleStatusEmulatorMessage(int msgId, const int *status, int numData);
         virtual void setShutdownBit();
 

@@ -12,6 +12,8 @@
 #include "RepollDCUCmdMsg.h"
 #include "SWCAckRptMsg.h"
 
+#include "DepotActionCmdMsg.h"
+
 #include "Timestamp.h"
 
 CmdMgrBase::CmdMgrBase(MODULE_TYPE moduleType) :
@@ -277,6 +279,29 @@ void CmdMgrBase::processTestServerMsg()
             }
             _logger.logDebug("Received Repoll DCU Cmd Msg");
             handleRepollDCUCommand();
+            break;
+        }
+
+        case DEPOT_ACTION_CMD_MSG_ID:
+        {
+            DepotActionCmdMsg depotActionCmdMsg(msg.getBuf(), msg.getBufSize());
+            depotActionCmdMsg.byteSwapToLocal();
+            if (depotActionCmdMsg.validateData() != OK)
+            {
+                _logger.logError("Received invalid depot action command");
+                return;
+            }
+
+            DepotActionCmdDataType *params =
+                reinterpret_cast<DepotActionCmdDataType *>(depotActionCmdMsg.getDataBufPos());
+            if (_verbose)
+            {
+                printf("Received Depot Action Cmd Msg: resetAlphaDCU = %d, resetBetaDCU = %d\n", 
+                       params->resetAlphaDCU, params->resetBetaDCU);
+            }
+            _logger.logDebug("Received Depot Action Cmd Msg: resetAlphaDCU = %d, resetBetaDCU = %d", 
+                             params->resetAlphaDCU, params->resetBetaDCU);
+            handleDepotActionCommand();
             break;
         }
 

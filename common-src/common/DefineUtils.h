@@ -71,14 +71,16 @@ typedef enum
 // To TWGS: 0 = No-Go, 1 = Go
 // To TS:   2 = No-Go, 3 = Go
 // Needs to do this so the TS will see:
-// 0 = White, 2 = No-Go, 3 = Go
+// 0 = White, 2 = No-Go, 3 = Go, 5 = Go-Bypassed (only determine when status is sent TS)
 // To TWGS will be the LSB, so:
 // No-Go = 2 (bit-10): TWGS = 0, TS = 2
 // Go = 3 (bit-11): TWGS = 1, TS = 3
 typedef enum
 {
+    DCU_WHITE       = 0,
     DCU_NO_GO = 2,
-    DCU_GO    = 3
+    DCU_GO    = 3,
+    DCU_GO_BYPASSED = 5
 } DCUHealthState;
 
 typedef enum

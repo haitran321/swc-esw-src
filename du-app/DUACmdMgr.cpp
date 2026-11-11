@@ -196,6 +196,8 @@ void DUACmdMgr::handlePendingDcuStatusAfterScanLimit()
 
 void DUACmdMgr::handleConfigInterruptRefresh()
 {
+    DUCmdMgrBase::handleConfigInterruptRefresh();
+
     _duHWMgr.readSWCStatus(DATA_TYPE_CONFIG_STATUS);
 
     // Send config/mode to TU
@@ -483,8 +485,9 @@ void DUACmdMgr::processLocalHWStatusMsg()
     {
         if (_verbose)
         {
-            printf("++++Received CONFIG_MODE_REQUEST\n");
+            printf("Received CONFIG_MODE_REQUEST from TU\n");
         }
+        _logger.logDebug("Received CONFIG_MODE_REQUEST from TU");
         SendConfigModeMsg();
     }
 }

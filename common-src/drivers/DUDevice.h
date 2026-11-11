@@ -77,7 +77,7 @@ typedef enum
     DCU_CMD_BORESIGHT               = 1,
     DCU_CMD_CALIBRATION             = 2,
     DCU_CMD_CRC_RESET               = 3,
-    DCU_CMD_DCU_RESET               = 3,
+    DCU_CMD_DCU_RESET               = 4,
     DCU_TEST_PATTERN_READ_BACK      = 5
 }DCU_CMD_ENUM;
 

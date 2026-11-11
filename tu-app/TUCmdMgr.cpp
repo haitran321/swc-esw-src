@@ -395,6 +395,12 @@ void TUCmdMgr::handleRepollDCUCommand()
     _logger.logError("ERROR: Not processing repoll dcu command");
 }
 
+void TUCmdMgr::handleDepotActionCommand()
+{
+    printf("ERROR: Not processing depot action command\n");
+    _logger.logError("ERROR: Not processing depot action command");
+}
+
 void TUCmdMgr::sendTUStatusToDUA(DUTUStatusMsg status)
 {
     _localHWStatus->write(&status, sizeof(DUTUStatusMsg));

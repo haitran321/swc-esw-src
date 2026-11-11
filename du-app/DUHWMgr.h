@@ -103,6 +103,9 @@ class DUHWMgr : public Uncopyable
         void clearDCUData();
 
 
+        void resetAllDCU();
+
+
         void processSWCREmulatorStatus(SWC_CONFIG sysConfig_,
                            SWC_MODE mode_,
                            SWC_MODE olte_,
@@ -159,6 +162,7 @@ class DUHWMgr : public Uncopyable
         HealthState _atbStatus;
         RFCC_CH _dcuGroup;
         int _dcuNum;
+        int FORCE_TEST_MODE;
         int DCU_CHECK_VERSION_FLAG;
         int DCU_MAJOR_VERSION;
         int DCU_MINOR_VERSION;

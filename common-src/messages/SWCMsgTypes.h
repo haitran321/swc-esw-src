@@ -25,6 +25,7 @@ typedef enum
     STATUS_REQUEST_CMD_MSG_ID           = 3,
     STRESS_TEST_CMD_MSG_ID              = 4,
     REPOLL_DCU_CMD_MSG_ID               = 5,
+    DEPOT_ACTION_CMD_MSG_ID             = 6,
     SWC_OVERALL_STATUS_RPT_MSG_ID       = 11,
     SWC_DETAILED_STATUS_RPT_MSG_ID      = 12,
     DCU_DETAILED_STATUS_RPT_MSG_ID      = 13,
@@ -291,5 +292,11 @@ typedef struct
     int beta;
     int betaInc;
 } StressTestCmdDataType;
+
+typedef struct
+{
+    int resetAlphaDCU;
+    int resetBetaDCU;
+} DepotActionCmdDataType;
 
 #endif
