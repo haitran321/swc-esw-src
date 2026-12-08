@@ -24,6 +24,8 @@ DCU_STATUS_ZERO_BIT_COUNT_ALLOW(2)
     emAtbStatus = GO;
     emAlphaDCURolledUpStatus = ROLLED_UP_GREEN;
     emBetaDCURolledUpStatus = ROLLED_UP_GREEN;
+
+    _swcMode = OFFLINE;
 }
 
 DUHWMgr::~DUHWMgr()
@@ -385,8 +387,13 @@ int DUHWMgr::getFWScanLimitCheckStatus()
 
 void DUHWMgr::setShutdownBit()
 {
-    printf("DUHWMgr::setShutdownBit\n");
     _brdCtrVal = DeviceUtilities::updateReg(DU_SHUTDOWN_CMD_MASK, _brdCtrVal, 1);
+    _duDev->setBrdCtrlReg(_brdCtrVal);
+}
+
+void DUHWMgr::setBlockCRCCheckBit(bool block)
+{   
+    _brdCtrVal = DeviceUtilities::updateReg(DU_BLOCK_CRC_CHECK_MASK, _brdCtrVal, block);
     _duDev->setBrdCtrlReg(_brdCtrVal);
 }
 
@@ -437,10 +444,8 @@ int DUHWMgr::getSysConfigStatus()
     _brdCtrVal = DeviceUtilities::updateReg(DU_TEST_MODE_OLTE_MODE_CMD_MASK, _brdCtrVal, _olteMode);
     _duDev->setBrdCtrlReg(_brdCtrVal);
 
-    if (_verbose)
-    {
-        printf("Reg = 0x%x, _sysConfig = %d, _mode = %d, _olteMode = %d\n", _sysConfigReg, _sysConfig, _swcMode, _olteMode);
-    }
+//  printf("Reg = 0x%x, _sysConfig = %d, _mode = %d, _olteMode = %d\n", _sysConfigReg, _sysConfig, _swcMode, _olteMode);
+//  _logger.logDebug("Reg = 0x%x, _sysConfig = %d, _mode = %d, _olteMode = %d", _sysConfigReg, _sysConfig, _swcMode, _olteMode);
 
     return _sysConfigReg;
 }
@@ -1375,9 +1380,18 @@ void DUHWMgr::resetAllDCU()
     // Reset Force Test
     // Set Analog
 
+    // Reset
     _brdCtrVal = DeviceUtilities::updateReg(DU_FORCE_TEST_MODE_MASK, _brdCtrVal, TEST);
     _brdCtrVal = DeviceUtilities::updateReg(DU_TEST_MODE_STEERING_WORD_SRC_MASK, _brdCtrVal, Digital);
     _brdCtrVal = DeviceUtilities::updateReg(DU_TEST_MODE_DCU_CMD_MASK, _brdCtrVal, DCU_CMD_DCU_RESET);
+    _brdCtrVal = DeviceUtilities::updateReg(DU_TEST_MODE_STEERING_WORD_VALID_MASK, _brdCtrVal, STEERING_WORD_INVALID);
+    _duDev->setBrdCtrlReg(_brdCtrVal);
+    toggleSWTrigger();
+
+    // Re-init
+    _brdCtrVal = DeviceUtilities::updateReg(DU_FORCE_TEST_MODE_MASK, _brdCtrVal, TEST);
+    _brdCtrVal = DeviceUtilities::updateReg(DU_TEST_MODE_STEERING_WORD_SRC_MASK, _brdCtrVal, Digital);
+    _brdCtrVal = DeviceUtilities::updateReg(DU_TEST_MODE_DCU_CMD_MASK, _brdCtrVal, DCU_CMD_BORESIGHT);
     _brdCtrVal = DeviceUtilities::updateReg(DU_TEST_MODE_STEERING_WORD_VALID_MASK, _brdCtrVal, STEERING_WORD_INVALID);
     _duDev->setBrdCtrlReg(_brdCtrVal);
     toggleSWTrigger();

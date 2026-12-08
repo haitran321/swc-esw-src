@@ -43,6 +43,7 @@ class DUHWMgr : public Uncopyable
 
         // Board Control Reg
         void setShutdownBit();
+        void setBlockCRCCheckBit(bool block);
         void toggleSWTrigger();
         void setSysConfig(SWC_CONFIG config);
         void setTestSrcInTestMode(TestSource testSrc);

@@ -70,10 +70,10 @@ BETA_DCU_SPI_DELAY4 = 27
 BETA_DCU_SCLK_READBACK_DELAY = 2
 
 # Scan Limit center freq selection
-# 0 = 444MHz
-# 1 = 440MHz
+# 0 = 447MHz
+# 1 = 444MHz
 # 2 = 442MHz
-# 3 = 447MHz
+# 3 = 440MHz
 SCAN_LIMIT_CENTER_FREQ_SEL = 0
 
 # TU Pulse Durations

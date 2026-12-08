@@ -44,7 +44,7 @@ typedef enum
 
 typedef enum
 {
-    DU_BRD_CTRL_MASK                        = 0x8003177F,    /* Bits 0..6, 8..10, 12, 16..17 and 31 */
+    DU_BRD_CTRL_MASK                        = 0x8003177F,    /* Bits 0..6, 8..10, 12..14, 16..17, 20..21 and 31 */
     DU_UNIT_TYPE_MASK                       = 0x00000001,    /* Bit 0 */
     DU_TEST_MODE_STEERING_WORD_SRC_MASK     = 0x00000002,    /* Bit 1 */
     DU_TEST_MODE_SW_TRIGGER_MASK            = 0x00000004,    /* Bit 2 */
@@ -56,6 +56,8 @@ typedef enum
     DU_TEST_MODE_SWC_MODE_CMD_MASK          = 0x00002000,    /* Bit 13 */
     DU_TEST_MODE_OLTE_MODE_CMD_MASK         = 0x00004000,    /* Bit 14 */
     DU_SCAN_LIMIT_CENTER_FREQ_MASK          = 0x00030000,    /* Bits 16..17 */
+    DU_CLEAR_RLTD_LOG_MASK                  = 0x00100000,    /* Bits 20 */
+    DU_BLOCK_CRC_CHECK_MASK                 = 0x00200000,    /* Bits 21 */
     DU_SOFT_RESET_MASK                      = 0x80000000,    /* Bit 31 */
 }DU_BOARD_CONTROL_ENUM;
 
